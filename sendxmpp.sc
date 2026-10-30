@@ -23,6 +23,7 @@ import org.jivesoftware.smack.c2s.ModularXmppClientToServerConnection
 import org.jivesoftware.smack.c2s.ModularXmppClientToServerConnectionConfiguration
 import org.jxmpp.jid.*
 import org.jxmpp.jid.impl.JidCreate
+import org.minidns.MiniDnsConfiguration
 import org.rogach.scallop.*
 import os.*
 
@@ -49,7 +50,9 @@ def toPath(path: String): Path = os.Path.expandUser(path, os.pwd)
 
 class Conf(args: Seq[String]) extends ScallopConf(args):
   appendDefaultToDescription = true
-  version(s"sendxmpp ${sendxmppVersion} (Scala 3, Smack ${Smack.getVersion()})")
+  version(
+    s"sendxmpp ${sendxmppVersion} (Scala 3, Smack ${Smack.getVersion()}, MiniDNS ${MiniDnsConfiguration.getVersion()})"
+  )
 
   val jidConverter = singleArgConverter[Jid](JidCreate.from(_))
   val messageSourceConverter = singleArgConverter[MessageSource](_ match
