@@ -7,4 +7,5 @@
 /sendxmpp-native
 /sendxmpp-native.build_artifacts.txt
 /sendxmpp-dist-*.jar
+/sendxmpp-dist-*.jar.xz
 /native-image-metadata/

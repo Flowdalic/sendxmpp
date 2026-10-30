@@ -4,6 +4,7 @@ NATIVE_IMAGE_METADATA_DIR := native-image-metadata
 NATIVE_IMAGE_METADATA := $(NATIVE_IMAGE_METADATA_DIR)/reachability-metadata.json
 JAR_RESOURCES_DIR := build/resources
 VERSION_RESOURCE := $(JAR_RESOURCES_DIR)/eu.geekplace.sendxmpp/version
+XZ_EXTRA_ARGS ?=
 
 .PHONY: all
 all: check sendxmpp-dist-$(VERSION).jar
@@ -54,6 +55,9 @@ $(VERSION_RESOURCE): version
 
 sendxmpp-dist-$(VERSION).jar: sendxmpp.sc $(VERSION_RESOURCE)
 	scala-cli --power package --assembly --preamble=false --force --resource-dir $(JAR_RESOURCES_DIR) $< -o $@
+
+sendxmpp-dist-$(VERSION).jar.xz: sendxmpp-dist-$(VERSION).jar
+	xz --keep --force $(XZ_EXTRA_ARGS) $<
 
 # Regenerate the native-image reachability metadata, even if it is up to date.
 .PHONY: trace

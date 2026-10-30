@@ -26,6 +26,9 @@ jobs:
       - name: Assemble uber jar
         run: make sendxmpp-dist-${{ github.ref_name }}.jar
 
+      - name: Compress uber jar
+        run: make XZ_EXTRA_ARGS="-9 -T0" sendxmpp-dist-${{ github.ref_name }}.jar.xz
+
       - name: Create release
         id: create_release
         uses: softprops/action-gh-release@v1
@@ -36,3 +39,4 @@ jobs:
           generate_release_notes: true
           files: |
             sendxmpp-dist-${{ github.ref_name }}.jar
+            sendxmpp-dist-${{ github.ref_name }}.jar.xz
