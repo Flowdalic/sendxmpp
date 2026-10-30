@@ -11,7 +11,6 @@
 // scallop and os-lib are compiled with Scala < 3.8, whose lazy vals use sun.misc.Unsafe, which causes a
 // warning on JDK 24+. Unlike --sun-misc-unsafe-memory-access=allow, the system property is ignored by older JDKs.
 //> using javaOpt -Dsun.misc.unsafe.memory.access=allow
-import scala.collection.*
 import scala.io.Codec
 import scala.io.Source
 
@@ -28,17 +27,16 @@ import org.rogach.scallop.*
 import os.*
 
 lazy val sendxmppVersion =
-  val absoluteScriptPath = os.Path(scriptPath, os.pwd)
-  val scriptDir = absoluteScriptPath / os.up
-  val dotGitDir = scriptDir / ".git"
-  val sendxmppLibDir = os.root / "var" / "lib" / "sendxmpp-scala"
-  val versionFiles = new mutable.ListBuffer[os.Path]()
-  if os.isDir(dotGitDir) then versionFiles += scriptDir / "version"
-  versionFiles += sendxmppLibDir / "version"
-  versionFiles.view
-    .filter(os.isFile(_))
-    .map(os.read(_).trim)
-    .headOption
+  // The jar embeds the version file as resource, see the Makefile.
+  val embeddedVersion =
+    try Some(os.read(os.resource / "eu.geekplace.sendxmpp" / "version").trim)
+    catch case _: os.ResourceNotFoundException => None
+  val scriptDir = os.Path(scriptPath, os.pwd) / os.up
+  val versionFiles =
+    Option.when(os.isDir(scriptDir / ".git"))(scriptDir / "version").toList
+      :+ os.root / "var" / "lib" / "sendxmpp-scala" / "version"
+  embeddedVersion
+    .orElse(versionFiles.find(os.isFile(_)).map(os.read(_).trim))
     .getOrElse("unknown")
 
 // TODO: Move under Conf?

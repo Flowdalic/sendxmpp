@@ -2,6 +2,8 @@ VERSION := $(shell cat version)
 GRAALVM := graalvm-community:25.0.2
 NATIVE_IMAGE_METADATA_DIR := native-image-metadata
 NATIVE_IMAGE_METADATA := $(NATIVE_IMAGE_METADATA_DIR)/reachability-metadata.json
+JAR_RESOURCES_DIR := build/resources
+VERSION_RESOURCE := $(JAR_RESOURCES_DIR)/eu.geekplace.sendxmpp/version
 
 .PHONY: all
 all: check sendxmpp-dist-$(VERSION).jar
@@ -47,8 +49,11 @@ $(NATIVE_IMAGE_METADATA): sendxmpp.sc trace.sc
 .PHONY: sendxmpp-dist
 sendxmpp-dist: sendxmpp-dist-$(VERSION).jar
 
-sendxmpp-dist-$(VERSION).jar: sendxmpp.sc
-	scala-cli --power package --assembly --preamble=false --force $^ -o $@
+$(VERSION_RESOURCE): version
+	install -D --mode 644 $< $@
+
+sendxmpp-dist-$(VERSION).jar: sendxmpp.sc $(VERSION_RESOURCE)
+	scala-cli --power package --assembly --preamble=false --force --resource-dir $(JAR_RESOURCES_DIR) $< -o $@
 
 # Regenerate the native-image reachability metadata, even if it is up to date.
 .PHONY: trace

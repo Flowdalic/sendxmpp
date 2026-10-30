@@ -76,6 +76,9 @@ def run(): Unit =
 
   val workDir = os.temp.dir(deleteOnExit = false)
   val traceDir = workDir / "trace"
+  // Mirror the resources of the jar, see the Makefile.
+  val resourcesDir = workDir / "resources"
+  os.copy(repoDir / "version", resourcesDir / "eu.geekplace.sendxmpp" / "version", createFolders = true)
 
   def trace(expected: Expected, args: String*): Unit = traceWithStdin(expected, os.Pipe, args*)
 
@@ -88,6 +91,8 @@ def run(): Unit =
         "--quiet",
         "--jvm",
         graalvm,
+        "--resource-dir",
+        resourcesDir,
         "--java-opt",
         s"-agentlib:native-image-agent=config-merge-dir=${traceDir}",
         sendxmppScript,

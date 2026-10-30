@@ -3,6 +3,7 @@
 /.scala-build/
 
 /.lock
+/build/
 /sendxmpp-native
 /sendxmpp-native.build_artifacts.txt
 /sendxmpp-dist-*.jar
