@@ -111,11 +111,12 @@ def send(args: conf.Send.type) =
     credfilePath.toNIO.getFileSystem.supportedFileAttributeViews.contains("posix")
   if credfileSupportsPosixPerms then
     val credfilePerms = os.perms(credfilePath)
-    val groupOrOthersPerms =
-      Seq(GROUP_READ, GROUP_WRITE, GROUP_EXECUTE, OTHERS_READ, OTHERS_WRITE, OTHERS_EXECUTE)
-    if groupOrOthersPerms.exists(credfilePerms.contains) then
+    // Group read is fine, e.g., root:sendxmpp with 0640 so that members of the group can send.
+    val excessivePerms =
+      Seq(GROUP_WRITE, GROUP_EXECUTE, OTHERS_READ, OTHERS_WRITE, OTHERS_EXECUTE)
+    if excessivePerms.exists(credfilePerms.contains) then
       System.err.println(
-        s"WARNING: Credentials file ${credfilePath} is accessible by others (${credfilePerms}), consider 'chmod 600 ${credfilePath}'"
+        s"WARNING: Credentials file ${credfilePath} is accessible by others (${credfilePerms}), consider 'chmod 640 ${credfilePath}'"
       )
 
   val credfileLines = os.read.lines(credfilePath)
